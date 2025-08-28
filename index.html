@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professeur d'Espagnol - Cours Particuliers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🇪🇸</span>
+                    <h1 class="text-xl font-bold text-gray-800">Español con Yassin</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#accueil" class="text-gray-600 hover:text-purple-600 transition">Accueil</a>
+                    <a href="#services" class="text-gray-600 hover:text-purple-600 transition">Services</a>
+                    <a href="#ebooks" class="text-gray-600 hover:text-purple-600 transition">Ebooks</a>
+                    <a href="#apropos" class="text-gray-600 hover:text-purple-600 transition">À propos</a>
+                    <a href="#contact" class="text-gray-600 hover:text-purple-600 transition">Contact</a>
+                    <button onclick="toggleDashboard()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                        Dashboard
+                    </button>
+                </div>
+                <button id="menuBtn" class="md:hidden text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu mobile -->
+    <div id="mobileMenu" class="fixed inset-0 bg-white z-40 transform -translate-x-full transition-transform md:hidden">
+        <div class="flex flex-col items-center justify-center h-full space-y-8">
+            <a href="#accueil" class="text-xl text-gray-600 hover:text-purple-600">Accueil</a>
+            <a href="#services" class="text-xl text-gray-600 hover:text-purple-600">Services</a>
+            <a href="#ebooks" class="text-xl text-gray-600 hover:text-purple-600">Ebooks</a>
+            <a href="#apropos" class="text-xl text-gray-600 hover:text-purple-600">À propos</a>
+            <a href="#contact" class="text-xl text-gray-600 hover:text-purple-600">Contact</a>
+            <button onclick="toggleDashboard()" class="bg-purple-600 text-white px-6 py-3 rounded-lg">Dashboard</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div id="dashboardModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl w-full max-w-6xl max-h-screen overflow-y-auto">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">📊 Tableau de Bord</h2>
+                        <button onclick="toggleDashboard()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Statistiques -->
+                    <div class="grid md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-blue-50 p-6 rounded-xl">
+                            <div class="text-2xl text-blue-600 mb-2">👥</div>
+                            <div class="text-2xl font-bold text-blue-600" id="totalStudents">0</div>
+                            <div class="text-sm text-gray-600">Étudiants inscrits</div>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-xl">
+                            <div class="text-2xl text-green-600 mb-2">📚</div>
+                            <div class="text-2xl font-bold text-green-600" id="totalEbooks">0</div>
+                            <div class="text-sm text-gray-600">Ebooks vendus</div>
+                        </div>
+                        <div class="bg-purple-50 p-6 rounded-xl">
+                            <div class="text-2xl text-purple-600 mb-2">💰</div>
+                            <div class="text-2xl font-bold text-purple-600" id="totalRevenue">0€</div>
+                            <div class="text-sm text-gray-600">Revenus totaux</div>
+                        </div>
+                        <div class="bg-orange-50 p-6 rounded-xl">
+                            <div class="text-2xl text-orange-600 mb-2">📅</div>
+                            <div class="text-2xl font-bold text-orange-600" id="totalCourses">0</div>
+                            <div class="text-sm text-gray-600">Cours programmés</div>
+                        </div>
+                    </div>
+
+                    <!-- Onglets -->
+                    <div class="border-b border-gray-200 mb-6">
+                        <nav class="flex space-x-8">
+                            <button onclick="showTab('reservations')" class="tab-btn py-2 px-1 border-b-2 border-purple-600 text-purple-600 font-medium">
+                                Réservations
+                            </button>
+                            <button onclick="showTab('ebooks')" class="tab-btn py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                                Ventes Ebooks
+                            </button>
+                            <button onclick="showTab('students')" class="tab-btn py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                                Étudiants
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Contenu des onglets -->
+                    <div id="reservationsTab" class="tab-content">
+                        <h3 class="text-lg font-semibold mb-4">Réservations de cours</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full bg-white rounded-lg shadow">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Étudiant</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Service</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Date</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Heure</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reservationsList" class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm text-gray-500" colspan="5">Aucune réservation pour le moment</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="ebooksTab" class="tab-content hidden">
+                        <h3 class="text-lg font-semibold mb-4">Ventes d'ebooks</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full bg-white rounded-lg shadow">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Client</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Ebook</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Prix</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Date</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ebooksList" class="divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm text-gray-500" colspan="5">Aucune vente pour le moment</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="studentsTab" class="tab-content hidden">
+                        <h3 class="text-lg font-semibold mb-4">Liste des étudiants</h3>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="studentsList">
+                            <div class="text-gray-500 text-center py-8">Aucun étudiant inscrit pour le moment</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de réservation -->
+    <div id="reservationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-gray-800">Réserver un cours</h3>
+                        <button onclick="closeReservationModal()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <form id="reservationForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nom complet</label>
+                            <input type="text" id="studentName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" id="studentEmail" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Service</label>
+                            <select id="courseService" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" required>
+                                <option value="">Choisir un service</option>
+                                <option value="evaluation">Évaluation Initiale (Gratuit)</option>
+                                <option value="yassin">Cours avec Professeur Yassin (20€/h)</option>
+                                <option value="alba">Perfectionnement avec Maîtresse Alba (25€/h)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date souhaitée</label>
+                            <input type="date" id="courseDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Heure souhaitée</label>
+                            <select id="courseTime" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600" required>
+                                <option value="">Choisir une heure</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00">18:00</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                            Confirmer la réservation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panier d'ebooks -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-gray-800">🛒 Panier</h3>
+                        <button onclick="closeCartModal()" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="cartItems" class="space-y-3 mb-6">
+                        <div class="text-gray-500 text-center py-4">Votre panier est vide</div>
+                    </div>
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-semibold">Total:</span>
+                            <span class="text-xl font-bold text-purple-600" id="cartTotal">0€</span>
+                        </div>
+                        <form id="checkoutForm" class="space-y-3">
+                            <input type="text" id="buyerName" placeholder="Votre nom" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <input type="email" id="buyerEmail" placeholder="Votre email" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <button type="submit" id="checkoutBtn" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition disabled:bg-gray-400" disabled>
+                                Finaliser l'achat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Site principal -->
+    <div id="mainSite">
+        <!-- Hero Section -->
+        <section id="accueil" class="gradient-bg text-white pt-20">
+            <div class="max-w-6xl mx-auto px-4 py-20">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-bold mb-6">Apprenez l'Espagnol avec Passion</h2>
+                        <p class="text-xl mb-8 opacity-90">Cours particuliers personnalisés pour tous niveaux. Découvrez la beauté de la langue espagnole avec une méthode adaptée à vos besoins.</p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button onclick="openReservationModal()" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition">
+                                Réserver un cours
+                            </button>
+                            <button onclick="scrollToSection('services')" class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-purple-600 transition">
+                                Découvrir mes services
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative">
+                            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" 
+                                 alt="Apprentissage de l'espagnol avec des livres et cahiers" 
+                                 class="rounded-2xl shadow-2xl w-full max-w-md mx-auto object-cover h-80"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <div class="bg-white bg-opacity-20 rounded-2xl p-8 inline-block shadow-2xl hidden">
+                                <span class="text-8xl">📚</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Nos Services en 3 Étapes</h2>
+                    <p class="text-xl text-gray-600">Un parcours d'apprentissage structuré avec nos professeurs experts</p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Étape 1 -->
+                    <div class="card-hover bg-gradient-to-br from-blue-50 to-indigo-100 p-8 rounded-2xl relative">
+                        <div class="absolute -top-4 -left-4 bg-indigo-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl">1</div>
+                        <div class="text-4xl mb-4">🎯</div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Évaluation Initiale</h3>
+                        <p class="text-gray-600 mb-6">Détermination de votre niveau et de vos objectifs d'apprentissage avec un test personnalisé.</p>
+                        <div class="text-2xl font-bold text-indigo-600 mb-4">Gratuit</div>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-6">
+                            <li>✓ Test de niveau complet</li>
+                            <li>✓ Analyse de vos besoins</li>
+                            <li>✓ Plan d'apprentissage personnalisé</li>
+                        </ul>
+                        <button onclick="openReservationModal('evaluation')" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+                            Réserver maintenant
+                        </button>
+                    </div>
+
+                    <!-- Étape 2 - Professeur Yassin -->
+                    <div class="card-hover bg-gradient-to-br from-green-50 to-emerald-100 p-8 rounded-2xl relative">
+                        <div class="absolute -top-4 -left-4 bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl">2</div>
+                        <div class="text-4xl mb-4">👨‍🏫</div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Cours avec Professeur Yassin</h3>
+                        <p class="text-gray-600 mb-6">Apprentissage des bases et consolidation avec notre professeur expérimenté Yassin.</p>
+                        <div class="text-2xl font-bold text-emerald-600 mb-4">20€/heure</div>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-6">
+                            <li>✓ Grammaire et vocabulaire</li>
+                            <li>✓ Expression orale et écrite</li>
+                            <li>✓ Méthode interactive</li>
+                        </ul>
+                        <button onclick="openReservationModal('yassin')" class="w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 transition">
+                            Réserver maintenant
+                        </button>
+                    </div>
+
+                    <!-- Étape 3 - Maîtresse Alba -->
+                    <div class="card-hover bg-gradient-to-br from-purple-50 to-violet-100 p-8 rounded-2xl relative">
+                        <div class="absolute -top-4 -left-4 bg-violet-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl">3</div>
+                        <div class="text-4xl mb-4">👩‍🏫</div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Perfectionnement avec Maîtresse Alba</h3>
+                        <p class="text-gray-600 mb-6">Niveau avancé et perfectionnement avec notre maîtresse Alba, spécialiste de la culture hispanique.</p>
+                        <div class="text-2xl font-bold text-violet-600 mb-4">25€/heure</div>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-6">
+                            <li>✓ Conversation avancée</li>
+                            <li>✓ Culture et littérature</li>
+                            <li>✓ Préparation aux examens</li>
+                        </ul>
+                        <button onclick="openReservationModal('alba')" class="w-full bg-violet-600 text-white py-2 rounded-lg hover:bg-violet-700 transition">
+                            Réserver maintenant
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ebooks Section -->
+        <section id="ebooks" class="py-20 bg-gradient-to-br from-orange-50 to-red-50">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Nos Ebooks de Traduction</h2>
+                    <p class="text-xl text-gray-600">Apprenez l'espagnol avec des traductions en darija marocain</p>
+                    <div class="flex items-center justify-center space-x-2 mt-4">
+                        <span class="text-2xl">🇪🇸</span>
+                        <span class="text-xl">↔️</span>
+                        <span class="text-2xl">🇲🇦</span>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Ebook 1 -->
+                    <div class="card-hover bg-white p-8 rounded-2xl shadow-lg border border-orange-100">
+                        <div class="text-center mb-6">
+                            <div class="text-6xl mb-4">📖</div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-800">Vocabulaire de Base</h3>
+                            <p class="text-gray-600 text-sm">500 mots essentiels traduits</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                            <h4 class="font-semibold text-gray-700 mb-3">Exemples inclus :</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Hola</span>
+                                    <span class="text-green-600">أهلا</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Gracias</span>
+                                    <span class="text-green-600">شكرا</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Casa</span>
+                                    <span class="text-green-600">دار</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-orange-600 mb-4">15€</div>
+                            <button onclick="addToCart('Vocabulaire de Base', 15)" class="w-full bg-orange-600 text-white py-3 rounded-lg font-semibold hover:bg-orange-700 transition">
+                                Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ebook 2 -->
+                    <div class="card-hover bg-white p-8 rounded-2xl shadow-lg border border-red-100">
+                        <div class="text-center mb-6">
+                            <div class="text-6xl mb-4">📚</div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-800">Expressions Courantes</h3>
+                            <p class="text-gray-600 text-sm">300 phrases du quotidien</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                            <h4 class="font-semibold text-gray-700 mb-3">Exemples inclus :</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Buenos días</span>
+                                    <span class="text-green-600">صباح الخير</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">¿Cómo estás?</span>
+                                    <span class="text-green-600">كيف داير؟</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Hasta luego</span>
+                                    <span class="text-green-600">نشوفك غدا</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-red-600 mb-4">12€</div>
+                            <button onclick="addToCart('Expressions Courantes', 12)" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition">
+                                Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ebook 3 -->
+                    <div class="card-hover bg-white p-8 rounded-2xl shadow-lg border border-purple-100">
+                        <div class="text-center mb-6">
+                            <div class="text-6xl mb-4">💬</div>
+                            <h3 class="text-xl font-semibold mb-2 text-gray-800">Conversations Pratiques</h3>
+                            <p class="text-gray-600 text-sm">50 dialogues complets</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                            <h4 class="font-semibold text-gray-700 mb-3">Exemples inclus :</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">En el mercado</span>
+                                    <span class="text-green-600">في السوق</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">En el restaurante</span>
+                                    <span class="text-green-600">في المطعم</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-blue-600">Con la familia</span>
+                                    <span class="text-green-600">مع العائلة</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600 mb-4">18€</div>
+                            <button onclick="addToCart('Conversations Pratiques', 18)" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                                Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pack complet -->
+                <div class="mt-12 text-center">
+                    <div class="bg-gradient-to-r from-yellow-400 to-orange-500 p-8 rounded-2xl text-white max-w-2xl mx-auto">
+                        <h3 class="text-2xl font-bold mb-4">🎁 Pack Complet - Économisez 15€ !</h3>
+                        <p class="mb-6">Obtenez les 3 ebooks pour seulement 30€ au lieu de 45€</p>
+                        <button onclick="addPackToCart()" class="bg-white text-orange-600 px-8 py-3 rounded-full font-bold text-lg hover:bg-gray-100 transition">
+                            Ajouter le Pack - 30€
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bouton panier flottant -->
+                <div id="cartButton" class="fixed bottom-6 right-6 bg-purple-600 text-white p-4 rounded-full shadow-lg hover:bg-purple-700 transition cursor-pointer hidden" onclick="openCartModal()">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl">🛒</span>
+                        <span id="cartCount" class="bg-red-500 text-white text-xs rounded-full px-2 py-1">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- À propos Section -->
+        <section id="apropos" class="py-20 bg-gray-50">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6">À propos de moi</h2>
+                        <p class="text-lg text-gray-600 mb-6">
+                            Bonjour ! Je suis Yassin, professeur d'espagnol natif avec plus de 8 ans d'expérience dans l'enseignement. 
+                            Diplômé en philologie hispanique, je suis passionné par la transmission de ma langue maternelle.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-green-500 text-xl">✓</span>
+                                <span class="text-gray-700">8+ années d'expérience</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="text-green-500 text-xl">✓</span>
+                                <span class="text-gray-700">Diplômée en philologie hispanique</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="text-green-500 text-xl">✓</span>
+                                <span class="text-gray-700">Méthode communicative et interactive</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="text-green-500 text-xl">✓</span>
+                                <span class="text-gray-700">Plus de 200 étudiants accompagnés</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                                 alt="Yassin, professeur d'espagnol souriant" 
+                                 class="rounded-full w-64 h-64 mx-auto object-cover shadow-2xl border-4 border-white"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full w-64 h-64 mx-auto items-center justify-center shadow-2xl border-4 border-white hidden">
+                                <span class="text-8xl">👨‍🏫</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Témoignages -->
+        <section class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Ce que disent mes étudiants</h2>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="text-yellow-400 text-xl mb-4">⭐⭐⭐⭐⭐</div>
+                        <p class="text-gray-600 mb-4">"Yassin est un excellent professeur ! Grâce à lui, j'ai réussi mon DELE B2. Sa méthode est très efficace."</p>
+                        <div class="font-semibold text-gray-800">- Sophie L.</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="text-yellow-400 text-xl mb-4">⭐⭐⭐⭐⭐</div>
+                        <p class="text-gray-600 mb-4">"Cours très dynamiques et adaptés à mon niveau. Je recommande vivement pour apprendre l'espagnol !"</p>
+                        <div class="font-semibold text-gray-800">- Thomas M.</div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="text-yellow-400 text-xl mb-4">⭐⭐⭐⭐⭐</div>
+                        <p class="text-gray-600 mb-4">"Patient et pédagogue, Yassin m'a donné confiance pour parler espagnol. Merci beaucoup !"</p>
+                        <div class="font-semibold text-gray-800">- Claire D.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 gradient-bg text-white">
+            <div class="max-w-4xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Contactez-moi</h2>
+                    <p class="text-xl opacity-90">Prêt à commencer votre apprentissage ? Réservons votre premier cours !</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-12">
+                    <!-- Informations de contact -->
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-6">Mes coordonnées</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl">📧</span>
+                                <div>
+                                    <div class="font-semibold">Email</div>
+                                    <div class="opacity-90">yassin.espanol@email.com</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl">📱</span>
+                                <div>
+                                    <div class="font-semibold">Téléphone</div>
+                                    <div class="opacity-90">+33 6 12 34 56 78</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl">📍</span>
+                                <div>
+                                    <div class="font-semibold">Localisation</div>
+                                    <div class="opacity-90">Paris et cours en ligne</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl">🕒</span>
+                                <div>
+                                    <div class="font-semibold">Disponibilités</div>
+                                    <div class="opacity-90">Lun-Sam: 9h-20h</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire de contact -->
+                    <div class="bg-white bg-opacity-10 p-8 rounded-2xl backdrop-blur-sm">
+                        <h3 class="text-2xl font-semibold mb-6">Demande de renseignements</h3>
+                        <form id="contactForm" class="space-y-4">
+                            <div>
+                                <input type="text" id="nom" placeholder="Votre nom" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-70 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                            </div>
+                            <div>
+                                <input type="email" id="email" placeholder="Votre email" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-70 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                            </div>
+                            <div>
+                                <select id="service" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                                    <option value="" class="text-gray-800">Choisir un service</option>
+                                    <option value="particulier" class="text-gray-800">Cours particuliers</option>
+                                    <option value="groupe" class="text-gray-800">Cours en groupe</option>
+                                    <option value="examen" class="text-gray-800">Préparation examens</option>
+                                </select>
+                            </div>
+                            <div>
+                                <textarea id="message" rows="4" placeholder="Votre message" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-white placeholder-opacity-70 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50 resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-white text-purple-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                                Envoyer ma demande
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-8">
+            <div class="max-w-6xl mx-auto px-4 text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <span class="text-2xl">🇪🇸</span>
+                    <h3 class="text-xl font-bold">Español con Yassin</h3>
+                </div>
+                <p class="text-gray-400 mb-4">Votre partenaire pour apprendre l'espagnol avec passion</p>
+                <div class="flex justify-center space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition">Facebook</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition">Instagram</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition">LinkedIn</a>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-700 text-gray-400 text-sm">
+                    © 2024 Español con Yassin. Tous droits réservés.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let cart = [];
+        let reservations = [];
+        let ebookSales = [];
+        let students = [];
+
+        // Menu mobile
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('-translate-x-full');
+        });
+
+        // Fermer le menu mobile quand on clique sur un lien
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('-translate-x-full');
+            });
+        });
+
+        // Scroll fluide vers les sections
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            const offsetTop = element.offsetTop - 80;
+            window.scrollTo({
+                top: offsetTop,
+                behavior: 'smooth'
+            });
+        }
+
+        // Navigation fluide
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                scrollToSection(targetId);
+            });
+        });
+
+        // Dashboard functions
+        function toggleDashboard() {
+            const modal = document.getElementById('dashboardModal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                updateDashboardStats();
+            }
+        }
+
+        function showTab(tabName) {
+            // Cacher tous les onglets
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Réinitialiser tous les boutons d'onglet
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-purple-600', 'text-purple-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Afficher l'onglet sélectionné
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Activer le bouton correspondant
+            event.target.classList.remove('border-transparent', 'text-gray-500');
+            event.target.classList.add('border-purple-600', 'text-purple-600');
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalEbooks').textContent = ebookSales.length;
+            document.getElementById('totalCourses').textContent = reservations.length;
+            
+            const totalRevenue = ebookSales.reduce((sum, sale) => sum + sale.price, 0);
+            document.getElementById('totalRevenue').textContent = totalRevenue + '€';
+            
+            updateReservationsList();
+            updateEbooksList();
+            updateStudentsList();
+        }
+
+        function updateReservationsList() {
+            const tbody = document.getElementById('reservationsList');
+            if (reservations.length === 0) {
+                tbody.innerHTML = '<tr><td class="px-4 py-3 text-sm text-gray-500" colspan="5">Aucune réservation pour le moment</td></tr>';
+            } else {
+                tbody.innerHTML = reservations.map(reservation => `
+                    <tr>
+                        <td class="px-4 py-3 text-sm text-gray-900">${reservation.name}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${reservation.service}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${reservation.date}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${reservation.time}</td>
+                        <td class="px-4 py-3 text-sm"><span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Confirmé</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function updateEbooksList() {
+            const tbody = document.getElementById('ebooksList');
+            if (ebookSales.length === 0) {
+                tbody.innerHTML = '<tr><td class="px-4 py-3 text-sm text-gray-500" colspan="5">Aucune vente pour le moment</td></tr>';
+            } else {
+                tbody.innerHTML = ebookSales.map(sale => `
+                    <tr>
+                        <td class="px-4 py-3 text-sm text-gray-900">${sale.customerName}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${sale.ebook}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${sale.price}€</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${sale.date}</td>
+                        <td class="px-4 py-3 text-sm"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Payé</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function updateStudentsList() {
+            const container = document.getElementById('studentsList');
+            if (students.length === 0) {
+                container.innerHTML = '<div class="text-gray-500 text-center py-8">Aucun étudiant inscrit pour le moment</div>';
+            } else {
+                container.innerHTML = students.map(student => `
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="text-lg font-semibold text-gray-800">${student.name}</div>
+                        <div class="text-sm text-gray-600">${student.email}</div>
+                        <div class="text-sm text-purple-600 mt-2">${student.service}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Réservation functions
+        function openReservationModal(serviceType = '') {
+            document.getElementById('reservationModal').classList.remove('hidden');
+            if (serviceType) {
+                const serviceSelect = document.getElementById('courseService');
+                if (serviceType === 'evaluation') serviceSelect.value = 'evaluation';
+                if (serviceType === 'yassin') serviceSelect.value = 'yassin';
+                if (serviceType === 'alba') serviceSelect.value = 'alba';
+            }
+            
+            // Définir la date minimum à aujourd'hui
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('courseDate').min = today;
+        }
+
+        function closeReservationModal() {
+            document.getElementById('reservationModal').classList.add('hidden');
+            document.getElementById('reservationForm').reset();
+        }
+
+        // Panier functions
+        function addToCart(name, price) {
+            cart.push({ name, price, type: 'single' });
+            updateCartDisplay();
+            showNotification(`${name} ajouté au panier !`);
+        }
+
+        function addPackToCart() {
+            cart = []; // Vider le panier
+            cart.push({ 
+                name: 'Pack Complet (3 ebooks)', 
+                price: 30, 
+                type: 'pack',
+                items: ['Vocabulaire de Base', 'Expressions Courantes', 'Conversations Pratiques']
+            });
+            updateCartDisplay();
+            showNotification('Pack Complet ajouté au panier !');
+        }
+
+        function updateCartDisplay() {
+            const cartButton = document.getElementById('cartButton');
+            const cartCount = document.getElementById('cartCount');
+            
+            if (cart.length > 0) {
+                cartButton.classList.remove('hidden');
+                cartCount.textContent = cart.length;
+            } else {
+                cartButton.classList.add('hidden');
+            }
+        }
+
+        function openCartModal() {
+            document.getElementById('cartModal').classList.remove('hidden');
+            updateCartModal();
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').classList.add('hidden');
+        }
+
+        function updateCartModal() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<div class="text-gray-500 text-center py-4">Votre panier est vide</div>';
+                cartTotal.textContent = '0€';
+                checkoutBtn.disabled = true;
+            } else {
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                cartTotal.textContent = total + '€';
+                checkoutBtn.disabled = false;
+                
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <div class="font-medium">${item.name}</div>
+                            ${item.type === 'pack' ? '<div class="text-xs text-gray-500">Économie de 15€</div>' : ''}
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-purple-600">${item.price}€</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+            updateCartModal();
+        }
+
+        function showNotification(message) {
+            // Créer une notification temporaire
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Event listeners
+        document.getElementById('reservationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value,
+                service: document.getElementById('courseService').value,
+                date: document.getElementById('courseDate').value,
+                time: document.getElementById('courseTime').value
+            };
+            
+            // Ajouter à la liste des réservations
+            reservations.push({
+                ...formData,
+                id: Date.now(),
+                status: 'confirmed'
+            });
+            
+            // Ajouter à la liste des étudiants s'il n'existe pas déjà
+            if (!students.find(s => s.email === formData.email)) {
+                students.push({
+                    name: formData.name,
+                    email: formData.email,
+                    service: formData.service
+                });
+            }
+            
+            closeReservationModal();
+            showNotification(`Réservation confirmée pour ${formData.name} !`);
+        });
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const buyerName = document.getElementById('buyerName').value;
+            const buyerEmail = document.getElementById('buyerEmail').value;
+            
+            // Ajouter chaque item du panier aux ventes
+            cart.forEach(item => {
+                ebookSales.push({
+                    customerName: buyerName,
+                    customerEmail: buyerEmail,
+                    ebook: item.name,
+                    price: item.price,
+                    date: new Date().toLocaleDateString('fr-FR'),
+                    id: Date.now() + Math.random()
+                });
+            });
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cart = [];
+            updateCartDisplay();
+            closeCartModal();
+            
+            showNotification(`Merci ${buyerName} ! Commande de ${total}€ confirmée. Vous recevrez vos ebooks par email.`);
+        });
+
+        // Formulaire de contact
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nom = document.getElementById('nom').value;
+            const email = document.getElementById('email').value;
+            const service = document.getElementById('service').value;
+            const message = document.getElementById('message').value;
+            
+            if (!nom || !email || !service || !message) {
+                alert('Veuillez remplir tous les champs obligatoires.');
+                return;
+            }
+            
+            showNotification(`Merci ${nom} ! Votre message a été envoyé.`);
+            this.reset();
+        });
+
+        // Animation au scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.classList.add('shadow-xl');
+            } else {
+                nav.classList.remove('shadow-xl');
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'972b95a387ccc8e1',t:'MTc1NTc5NDU1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
